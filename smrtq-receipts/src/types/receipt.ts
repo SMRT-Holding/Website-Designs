@@ -3,13 +3,18 @@ export interface ExtractedReceiptData {
   vendorAddress: string | null;
   receiptDate: string | null; // ISO date string
   description: string | null;
+  location: string | null; // "City, Province/State, Country"
+  country: string | null; // "Canada", "United States", etc.
+  isCanadian: boolean;
   subtotal: number | null;
-  hstGst: number | null;
+  hstGst: number | null; // ONLY for Canadian receipts
   hstGstRate: number | null;
-  pst: number | null;
+  pst: number | null; // ONLY for Canadian receipts
   pstRate: number | null;
-  qst: number | null;
+  qst: number | null; // ONLY for Canadian (Quebec) receipts
   qstRate: number | null;
+  foreignTax: number | null; // tax on non-Canadian receipts
+  foreignTaxRate: number | null;
   tip: number | null;
   total: number | null;
   currency: "CAD" | "USD" | "OTHER";
@@ -67,5 +72,6 @@ export interface ReceiptSummary {
   status: string;
   categoryName: string | null;
   entityName: string | null;
+  location: string | null;
   imageUrl: string;
 }

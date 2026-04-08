@@ -14,19 +14,30 @@ IMPORTANT CONTEXT:
 - HST in Ontario is 13% (combined GST 5% + PST 8%)
 - If the receipt is from Quebec, look for QST (9.975%) separately from GST (5%)
 - Tips are common on restaurant/meal receipts — extract them separately
-- All amounts should be in the receipt's currency (usually CAD)
+
+CRITICAL — LOCATION & INTERNATIONAL RECEIPT HANDLING:
+1. ALWAYS determine the LOCATION where the expense was incurred (city, province/state, country)
+2. Look at the vendor address, currency, tax labels, phone numbers, and any other clues to identify the country
+3. If the receipt is from CANADA, set "isCanadian": true and populate hstGst/pst/qst fields normally
+4. If the receipt is from OUTSIDE CANADA (e.g. USA, Europe, Asia, etc.), you MUST:
+   - Set "isCanadian": false
+   - Set hstGst, hstGstRate, pst, pstRate, qst, qstRate ALL to null
+   - Put any tax paid into "foreignTax" and "foreignTaxRate" instead
+   - Even if the receipt shows "HST" or "GST" but is from another country, do NOT put it in the Canadian tax fields
+   - The accountant needs to know: foreign tax is NOT claimable as Input Tax Credits (ITC) in Canada
 
 EXTRACTION RULES:
 1. Extract the vendor/merchant name exactly as printed
 2. Parse the date in ISO format (YYYY-MM-DD)
-3. Identify subtotal (before tax), each tax component, tip, and total
-4. If tax is shown as a single "Tax" line in Ontario, it's likely HST at 13%
-5. Determine payment method from card type indicators (Visa, MC, Debit, etc.)
-6. Suggest a category from: Meals & Entertainment, Travel & Transportation, Office Supplies, Software & Subscriptions, Professional Services, Equipment, Fuel & Auto, Telecommunications, Marketing & Advertising, Shipping & Postage, Bank & Finance Fees, Utilities, Rent & Facilities, Insurance, Training & Education, Other
-7. Suggest which business entity this likely belongs to based on context
-8. List individual line items if legible
-9. Provide a confidence score (0.0 to 1.0) for the overall extraction quality
-10. Add any notes about unclear items, assumptions made, or items needing review
+3. Determine the location: "City, Province/State, Country" (e.g. "Mississauga, ON, Canada" or "Buffalo, NY, United States")
+4. Identify subtotal (before tax), each tax component, tip, and total
+5. If tax is shown as a single "Tax" line in Ontario, it's likely HST at 13%
+6. Determine payment method from card type indicators (Visa, MC, Debit, etc.)
+7. Suggest a category from: Meals & Entertainment, Travel & Transportation, Office Supplies, Software & Subscriptions, Professional Services, Equipment, Fuel & Auto, Telecommunications, Marketing & Advertising, Shipping & Postage, Bank & Finance Fees, Utilities, Rent & Facilities, Insurance, Training & Education, Other
+8. Suggest which business entity this likely belongs to based on context
+9. List individual line items if legible
+10. Provide a confidence score (0.0 to 1.0) for the overall extraction quality
+11. Add any notes about unclear items, assumptions made, or items needing review
 
 Respond ONLY with valid JSON matching this exact structure:
 {
@@ -34,13 +45,18 @@ Respond ONLY with valid JSON matching this exact structure:
   "vendorAddress": "string or null",
   "receiptDate": "YYYY-MM-DD or null",
   "description": "brief description of purchase",
+  "location": "City, Province/State, Country (e.g. 'Mississauga, ON, Canada' or 'New York, NY, United States')",
+  "country": "full country name (e.g. 'Canada', 'United States', 'United Kingdom')",
+  "isCanadian": true or false,
   "subtotal": number or null,
-  "hstGst": number or null,
-  "hstGstRate": number or null (e.g., 0.13 for 13%),
-  "pst": number or null,
-  "pstRate": number or null,
-  "qst": number or null,
-  "qstRate": number or null,
+  "hstGst": number or null (ONLY if isCanadian is true, otherwise null),
+  "hstGstRate": number or null (e.g. 0.13 for 13%, ONLY if isCanadian is true),
+  "pst": number or null (ONLY if isCanadian is true),
+  "pstRate": number or null (ONLY if isCanadian is true),
+  "qst": number or null (ONLY if isCanadian is true and Quebec),
+  "qstRate": number or null (ONLY if isCanadian is true and Quebec),
+  "foreignTax": number or null (ONLY if isCanadian is false — any tax paid outside Canada),
+  "foreignTaxRate": number or null (ONLY if isCanadian is false),
   "tip": number or null,
   "total": number or null,
   "currency": "CAD" | "USD" | "OTHER",
@@ -114,6 +130,17 @@ export async function extractReceiptData(
   }
 
   const extracted: ExtractedReceiptData = JSON.parse(jsonStr);
+
+  // Safety: enforce that non-Canadian receipts never have Canadian tax fields
+  if (!extracted.isCanadian) {
+    extracted.hstGst = null;
+    extracted.hstGstRate = null;
+    extracted.pst = null;
+    extracted.pstRate = null;
+    extracted.qst = null;
+    extracted.qstRate = null;
+  }
+
   return extracted;
 }
 

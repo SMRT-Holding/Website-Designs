@@ -49,7 +49,8 @@ export async function PATCH(
   // Convert numeric strings to numbers
   const numericFields = [
     "subtotal", "hstGst", "hstGstRate", "pst", "pstRate",
-    "qst", "qstRate", "tip", "total", "confidence",
+    "qst", "qstRate", "foreignTax", "foreignTaxRate",
+    "tip", "total", "confidence",
   ];
   for (const field of numericFields) {
     if (body[field] !== undefined && body[field] !== null && body[field] !== "") {

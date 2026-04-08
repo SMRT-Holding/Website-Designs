@@ -39,6 +39,7 @@ export async function GET(request: NextRequest) {
     where.OR = [
       { vendorName: { contains: search, mode: "insensitive" } },
       { description: { contains: search, mode: "insensitive" } },
+      { location: { contains: search, mode: "insensitive" } },
       { notes: { contains: search, mode: "insensitive" } },
     ];
   }

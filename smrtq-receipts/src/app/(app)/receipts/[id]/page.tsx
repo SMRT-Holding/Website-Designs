@@ -42,6 +42,9 @@ interface ReceiptDetail {
   vendorAddress: string | null;
   receiptDate: string | null;
   description: string | null;
+  location: string | null;
+  country: string | null;
+  isCanadian: boolean;
   subtotal: string | null;
   hstGst: string | null;
   hstGstRate: string | null;
@@ -49,6 +52,8 @@ interface ReceiptDetail {
   pstRate: string | null;
   qst: string | null;
   qstRate: string | null;
+  foreignTax: string | null;
+  foreignTaxRate: string | null;
   tip: string | null;
   total: string | null;
   currency: string;
@@ -101,10 +106,14 @@ export default function ReceiptDetailPage({
     vendorAddress: "",
     receiptDate: "",
     description: "",
+    location: "",
+    country: "",
+    isCanadian: true,
     subtotal: "",
     hstGst: "",
     pst: "",
     qst: "",
+    foreignTax: "",
     tip: "",
     total: "",
     paymentMethod: "UNKNOWN",
@@ -131,10 +140,14 @@ export default function ReceiptDetailPage({
           ? receiptData.receiptDate.split("T")[0]
           : "",
         description: receiptData.description || "",
+        location: receiptData.location || "",
+        country: receiptData.country || "",
+        isCanadian: receiptData.isCanadian ?? true,
         subtotal: receiptData.subtotal ?? "",
         hstGst: receiptData.hstGst ?? "",
         pst: receiptData.pst ?? "",
         qst: receiptData.qst ?? "",
+        foreignTax: receiptData.foreignTax ?? "",
         tip: receiptData.tip ?? "",
         total: receiptData.total ?? "",
         paymentMethod: receiptData.paymentMethod || "UNKNOWN",
@@ -361,6 +374,49 @@ export default function ReceiptDetailPage({
                   }
                 />
               </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="location">Expense Location</Label>
+                  <Input
+                    id="location"
+                    value={form.location}
+                    onChange={(e) =>
+                      setForm({ ...form, location: e.target.value })
+                    }
+                    placeholder="e.g. Mississauga, ON, Canada"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="country">Country</Label>
+                  <Input
+                    id="country"
+                    value={form.country}
+                    onChange={(e) =>
+                      setForm({ ...form, country: e.target.value })
+                    }
+                    placeholder="e.g. Canada, United States"
+                  />
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="isCanadian"
+                  checked={form.isCanadian}
+                  onChange={(e) =>
+                    setForm({ ...form, isCanadian: e.target.checked })
+                  }
+                  className="h-4 w-4 rounded border-gray-300"
+                />
+                <Label htmlFor="isCanadian">
+                  Canadian expense (eligible for HST/GST ITC)
+                </Label>
+              </div>
+              {!form.isCanadian && (
+                <p className="text-sm text-orange-600">
+                  Non-Canadian expense — HST/GST fields will be ignored. Tax paid is tracked as Foreign Tax.
+                </p>
+              )}
             </CardContent>
           </Card>
 
@@ -383,42 +439,59 @@ export default function ReceiptDetailPage({
                     }
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="hstGst">HST/GST</Label>
-                  <Input
-                    id="hstGst"
-                    type="number"
-                    step="0.01"
-                    value={form.hstGst}
-                    onChange={(e) =>
-                      setForm({ ...form, hstGst: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="pst">PST</Label>
-                  <Input
-                    id="pst"
-                    type="number"
-                    step="0.01"
-                    value={form.pst}
-                    onChange={(e) =>
-                      setForm({ ...form, pst: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="qst">QST</Label>
-                  <Input
-                    id="qst"
-                    type="number"
-                    step="0.01"
-                    value={form.qst}
-                    onChange={(e) =>
-                      setForm({ ...form, qst: e.target.value })
-                    }
-                  />
-                </div>
+                {form.isCanadian ? (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="hstGst">HST/GST</Label>
+                      <Input
+                        id="hstGst"
+                        type="number"
+                        step="0.01"
+                        value={form.hstGst}
+                        onChange={(e) =>
+                          setForm({ ...form, hstGst: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="pst">PST</Label>
+                      <Input
+                        id="pst"
+                        type="number"
+                        step="0.01"
+                        value={form.pst}
+                        onChange={(e) =>
+                          setForm({ ...form, pst: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="qst">QST</Label>
+                      <Input
+                        id="qst"
+                        type="number"
+                        step="0.01"
+                        value={form.qst}
+                        onChange={(e) =>
+                          setForm({ ...form, qst: e.target.value })
+                        }
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <div className="space-y-2">
+                    <Label htmlFor="foreignTax">Foreign Tax (not ITC eligible)</Label>
+                    <Input
+                      id="foreignTax"
+                      type="number"
+                      step="0.01"
+                      value={form.foreignTax}
+                      onChange={(e) =>
+                        setForm({ ...form, foreignTax: e.target.value })
+                      }
+                    />
+                  </div>
+                )}
                 <div className="space-y-2">
                   <Label htmlFor="tip">Tip</Label>
                   <Input

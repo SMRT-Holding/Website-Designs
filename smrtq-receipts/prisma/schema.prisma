@@ -68,6 +68,11 @@ model Receipt {
   receiptDate      DateTime?
   description      String?
 
+  // Location of expense
+  location         String?       // e.g. "Toronto, ON, Canada" or "New York, NY, USA"
+  country          String?       // ISO country code or full name, e.g. "CA", "US"
+  isCanadian       Boolean       @default(true) // false = foreign expense, no ITC on HST/GST
+
   // Financial fields
   subtotal         Decimal?      @db.Decimal(10, 2)
   hstGst           Decimal?      @db.Decimal(10, 2)
@@ -76,6 +81,8 @@ model Receipt {
   pstRate          Decimal?      @db.Decimal(5, 4)
   qst              Decimal?      @db.Decimal(10, 2)
   qstRate          Decimal?      @db.Decimal(5, 4)
+  foreignTax       Decimal?      @db.Decimal(10, 2) // tax paid on non-Canadian receipts
+  foreignTaxRate   Decimal?      @db.Decimal(5, 4)
   tip              Decimal?      @db.Decimal(10, 2)
   total            Decimal?      @db.Decimal(10, 2)
   currency         Currency      @default(CAD)

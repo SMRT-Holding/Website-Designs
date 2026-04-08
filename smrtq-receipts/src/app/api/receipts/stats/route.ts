@@ -63,6 +63,7 @@ export async function GET() {
         receiptDate: true,
         status: true,
         imageUrl: true,
+        location: true,
         category: { select: { name: true } },
         businessEntity: { select: { name: true } },
       },
@@ -87,6 +88,7 @@ export async function GET() {
       status: r.status,
       categoryName: r.category?.name ?? null,
       entityName: r.businessEntity?.name ?? null,
+      location: r.location ?? null,
       imageUrl: r.imageUrl,
     })),
   });

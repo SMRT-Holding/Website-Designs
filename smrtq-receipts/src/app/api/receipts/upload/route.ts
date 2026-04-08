@@ -94,6 +94,9 @@ export async function POST(request: NextRequest) {
             ? new Date(extracted.receiptDate)
             : null,
           description: extracted.description,
+          location: extracted.location,
+          country: extracted.country,
+          isCanadian: extracted.isCanadian,
           subtotal: extracted.subtotal,
           hstGst: extracted.hstGst,
           hstGstRate: extracted.hstGstRate,
@@ -101,6 +104,8 @@ export async function POST(request: NextRequest) {
           pstRate: extracted.pstRate,
           qst: extracted.qst,
           qstRate: extracted.qstRate,
+          foreignTax: extracted.foreignTax,
+          foreignTaxRate: extracted.foreignTaxRate,
           tip: extracted.tip,
           total: extracted.total,
           currency: extracted.currency,

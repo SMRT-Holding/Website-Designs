@@ -37,6 +37,8 @@ interface ReceiptRow {
   status: string;
   source: string;
   flagged: boolean;
+  isCanadian: boolean;
+  location: string | null;
   paymentMethod: string;
   category: { id: string; name: string } | null;
   businessEntity: { id: string; name: string; shortName: string | null } | null;
@@ -130,7 +132,7 @@ export default function ReceiptsPage() {
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={handleExport}>
             <Download className="mr-2 h-4 w-4" />
-            Export CSV
+            Export Excel
           </Button>
           <Link href="/upload">
             <Button size="sm">
@@ -215,6 +217,9 @@ export default function ReceiptsPage() {
                   <th className="px-4 py-3 text-left text-xs font-medium uppercase text-muted-foreground">
                     Entity
                   </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase text-muted-foreground">
+                    Location
+                  </th>
                   <th className="px-4 py-3 text-right text-xs font-medium uppercase text-muted-foreground">
                     Total
                   </th>
@@ -230,7 +235,7 @@ export default function ReceiptsPage() {
                 {loading ? (
                   [...Array(5)].map((_, i) => (
                     <tr key={i} className="border-b">
-                      <td colSpan={7} className="px-4 py-4">
+                      <td colSpan={8} className="px-4 py-4">
                         <div className="h-6 animate-pulse rounded bg-muted" />
                       </td>
                     </tr>
@@ -238,7 +243,7 @@ export default function ReceiptsPage() {
                 ) : receipts.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={8}
                       className="px-4 py-12 text-center text-muted-foreground"
                     >
                       No receipts found.
@@ -281,6 +286,12 @@ export default function ReceiptsPage() {
                           {r.businessEntity?.shortName ||
                             r.businessEntity?.name ||
                             "—"}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-muted-foreground">
+                          {r.location || "—"}
+                          {!r.isCanadian && r.location && (
+                            <span className="ml-1 text-xs text-orange-500" title="Non-Canadian expense">*</span>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-right text-sm font-medium">
                           {formatCurrency(total)}
