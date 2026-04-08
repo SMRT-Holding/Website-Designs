@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ReceiptStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  NEEDS_REVIEW
+}
+
+enum PaymentMethod {
+  CASH
+  CREDIT_CARD
+  DEBIT_CARD
+  E_TRANSFER
+  CHEQUE
+  OTHER
+  UNKNOWN
+}
+
+enum Currency {
+  CAD
+  USD
+  OTHER
+}
+
+model BusinessEntity {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  shortName String?
+  receipts  Receipt[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String?
+  taxCode     String?
+  receipts    Receipt[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Receipt {
+  id               String        @id @default(cuid())
+  status           ReceiptStatus @default(PENDING)
+  imageUrl         String
+  storagePath      String
+  thumbnailUrl     String?
+
+  // Source info
+  source           String        @default("manual") // "telegram", "manual", "whatsapp"
+  telegramMessageId Int?
+  telegramChatId   String?
+
+  // Extracted fields
+  vendorName       String?
+  vendorAddress    String?
+  receiptDate      DateTime?
+  description      String?
+
+  // Financial fields
+  subtotal         Decimal?      @db.Decimal(10, 2)
+  hstGst           Decimal?      @db.Decimal(10, 2)
+  hstGstRate       Decimal?      @db.Decimal(5, 4)
+  pst              Decimal?      @db.Decimal(10, 2)
+  pstRate          Decimal?      @db.Decimal(5, 4)
+  qst              Decimal?      @db.Decimal(10, 2)
+  qstRate          Decimal?      @db.Decimal(5, 4)
+  tip              Decimal?      @db.Decimal(10, 2)
+  total            Decimal?      @db.Decimal(10, 2)
+  currency         Currency      @default(CAD)
+
+  // Classification
+  paymentMethod    PaymentMethod @default(UNKNOWN)
+  businessEntityId String?
+  businessEntity   BusinessEntity? @relation(fields: [businessEntityId], references: [id])
+  categoryId       String?
+  category         Category?     @relation(fields: [categoryId], references: [id])
+
+  // Line items stored as JSON
+  lineItems        Json?
+
+  // AI processing metadata
+  rawExtraction    Json?
+  confidence       Decimal?      @db.Decimal(3, 2)
+  aiNotes          String?
+  processingError  String?
+
+  // Accountant notes
+  notes            String?
+  flagged          Boolean       @default(false)
+
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([receiptDate])
+  @@index([status])
+  @@index([businessEntityId])
+  @@index([categoryId])
+  @@index([source])
+}
